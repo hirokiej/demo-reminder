@@ -1,4 +1,5 @@
 class FriendsController < ApplicationController
+  before_action :set_schedule
   def index
     @friends = current_user.friends
   end
@@ -35,11 +36,13 @@ class FriendsController < ApplicationController
 
     @schedules = filtered_lessons.map do |schedule|
       {
+        id: schedule.id,
         summary: schedule.summary,
         start: (schedule.start.date || schedule.start.date_time).in_time_zone('Asia/Tokyo'),
         end: (schedule.end.date || schedule.end.date_time).in_time_zone('Asia/Tokyo')
       }
     end
+    # 友達のレッスンだけを取り出しているので、レッスンが0の時の処理を書く
   end
 
   private
@@ -47,4 +50,9 @@ class FriendsController < ApplicationController
   def friend_params
     params.require(:friend).permit(:real_name)
   end
+
+  def set_schedule
+    @schedule = current_user.schedules.find_by(params[:id])
+  end
+
 end
