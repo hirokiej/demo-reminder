@@ -30,7 +30,7 @@ class FriendsController < ApplicationController
     response = service.list_events(calendar_id, max_results: 10, single_events: true, order_by: 'startTime', time_min: Time.now.iso8601)
     
     filtered_lessons = response.items.select do |schedule|
-      schedule.summary.include?(@friend.real_name)
+      schedule.summary.to_s.include?(@friend.real_name)
     end
 
     @schedules = filtered_lessons.map do |schedule|
