@@ -1,6 +1,9 @@
 <% @schedules.each do |schedule| %>
-  <%= schedule[:summary] %>
-  <%= schedule[:start].strftime("%m月%d日 %H:%M") %>
+  <p>
+    <%= schedule[:summary] %>
+    <%= schedule[:start].strftime("%m月%d日 %H:%M") %>
+    <%= button_to "変更", edit_schedule_path(@schedule), method: :get %>
+  </p>
 <% end %>
 
 <%= link_to "友達一覧へ", friends_path %>

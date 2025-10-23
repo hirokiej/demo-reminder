@@ -6,9 +6,10 @@ Rails.application.routes.draw do
   get 'log_out', to: 'sessions#destroy', as: 'log_out'
 
   resources :sessions, only: %i[create destroy]
-  resources :schedules, only: [:index]
-  resources :friends, only: [:index, :show, :edit] do
+  resources :schedules, only: [:index, :edit, :update]
+  resources :friends, only: [:index, :show, :edit, :update] do
     get 'schedules', to: 'friends#schedules'
+    patch :update_event
   end
   resources :users, only: [] do
     member do
