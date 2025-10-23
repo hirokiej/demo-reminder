@@ -5,7 +5,9 @@
         <div>
           <%= friend.line_display_name %>
           <%= f.label :real_name, "カレンダーで使っている名前" %>
-          <%= link_to friend.real_name, friend_schedules_path(friend) %>
+          <% if friend.real_name.present? %>
+            <%= link_to friend.real_name, friend_schedules_path(friend) %> 
+          <% end %>
           <%= f.text_field :real_name %>
         </div>
         <%= f.submit "更新" %>
