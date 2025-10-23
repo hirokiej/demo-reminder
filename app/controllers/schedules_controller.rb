@@ -49,8 +49,8 @@ class SchedulesController < ApplicationController
     calendar_id = 'primary'
 
     event_id = schedule.google_event_id
-    start_time = schedule.start_time.to_datetime
-    end_time = schedule.end_time.to_datetime
+    start_time = schedule.start_time.to_datetime.in_time_zone('Asia/Tokyo')
+    end_time = schedule.end_time.to_datetime.in_time_zone('Asia/Tokyo')
 
     event = Google::Apis::CalendarV3::Event.new(
       summary: @schedule.title,
