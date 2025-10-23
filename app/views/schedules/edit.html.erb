@@ -4,7 +4,7 @@
 <%= form_with model: @schedule do |f| %>
   <div>
     <% f.label :title %>
-    <%= f.datetime_field :start_time, value: @schedule.start_time.to_date, step: 300 %>
+    <%= f.datetime_field :start_time, value: @schedule.start_time.to_date %>
   </div>
 <%= f.submit "更新" %>
 <% end %>

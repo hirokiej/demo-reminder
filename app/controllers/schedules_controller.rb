@@ -5,14 +5,19 @@ class SchedulesController < ApplicationController
     service = google_service_for(current_user)
     calendar_id = 'primary'
 
-    response = service.list_events(calendar_id, max_results: 10, single_events: true, order_by: 'startTime', time_min: Time.now.iso8601)
+    response = service.list_events(calendar_id,
+      max_results: 10,
+      single_events: true,
+      order_by: 'startTime',
+      time_min: Time.zone.now.iso8601.to_datetime
+    )
 
     @schedules = response.items.map do |schedule|
       {
         google_event_id: schedule.id,
         summary: schedule.summary,
-        start: (schedule.start.date || schedule.start.date_time).in_time_zone('Asia/Tokyo'),
-        end: (schedule.end.date || schedule.end.date_time).in_time_zone('Asia/Tokyo'),
+        start: (schedule.start.date || schedule.start.date_time).to_time.in_time_zone('Asia/Tokyo'),
+        end: (schedule.end.date || schedule.end.date_time).to_time.in_time_zone('Asia/Tokyo'),
         location: schedule.location
       }
     end
@@ -31,13 +36,12 @@ class SchedulesController < ApplicationController
   end
 
   def update
-    @friend = current_user
     if @schedule.update(schedule_params)
       @schedule.update(end_time: @schedule.start_time + 45.minutes)
       update_google_event(@schedule)
       redirect_to schedules_path, notice: "日時を変更しました"
     else
-      redirect_to friend_schedules_path(@friend), notice: "もう一度やり直してください"
+      redirect_to schedules_path, notice: "もう一度やり直してください"
     end
 
   end
@@ -49,13 +53,13 @@ class SchedulesController < ApplicationController
     calendar_id = 'primary'
 
     event_id = schedule.google_event_id
-    start_time = schedule.start_time.to_datetime.in_time_zone('Asia/Tokyo')
-    end_time = schedule.end_time.to_datetime.in_time_zone('Asia/Tokyo')
+    start_time = schedule.start_time.in_time_zone('Asia/Tokyo').to_datetime
+    end_time = schedule.end_time.in_time_zone('Asia/Tokyo').to_datetime
 
     event = Google::Apis::CalendarV3::Event.new(
       summary: @schedule.title,
-      start: Google::Apis::CalendarV3::EventDateTime.new(date_time: start_time.iso8601),
-      end:   Google::Apis::CalendarV3::EventDateTime.new(date_time: end_time.iso8601)
+      start: Google::Apis::CalendarV3::EventDateTime.new(date_time: @schedule.start_time.strftime('%Y-%m-%dT%H:%M:%S'),time_zone: 'Asia/Tokyo'),
+      end:   Google::Apis::CalendarV3::EventDateTime.new(date_time: @schedule.end_time.strftime('%Y-%m-%dT%H:%M:%S'),time_zone: 'Asia/Tokyo')
     )
 
     service.update_event(calendar_id, event_id, event)
@@ -68,10 +72,15 @@ class SchedulesController < ApplicationController
   end
 
   def set_friend
-    @friend = current_user.Friends.find(params[:friend_id])
+    @friend = current_user.friends.find(params[:friend_id])
   end
 
   def set_schedule
     @schedule = current_user.schedules.find(params[:id])
+  end
+
+  def notification_message
+    notification_time = @schedule.start_time - 5.minutes
+    ScheduleNotificationJob.set(wait: notification_time).perform_later(@schedule.id)
   end
 end
