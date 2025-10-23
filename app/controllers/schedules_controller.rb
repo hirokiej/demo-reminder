@@ -23,10 +23,13 @@ class SchedulesController < ApplicationController
     end
 
     @schedules.each do |event|
+      friend = current_user.friends.detect {|f| event[:summary].to_s.include?(f.real_name)}
+
       Schedule.find_or_initialize_by(google_event_id: event[:google_event_id]).update!(
         title: event[:summary],
         start_time: event[:start],
         user: current_user,
+        friend: friend,
         end_time: event[:end]
       )
     end
