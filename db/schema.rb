@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_21_075741) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_23_110930) do
   create_table "add_line_acceccto_users", force: :cascade do |t|
     t.integer "line_channel_id"
     t.string "channel_secret"
@@ -38,6 +38,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_21_075741) do
     t.string "google_event_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "friend_id"
+    t.index ["friend_id"], name: "index_schedules_on_friend_id"
     t.index ["user_id"], name: "index_schedules_on_user_id"
   end
 
@@ -55,5 +57,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_21_075741) do
   end
 
   add_foreign_key "friends", "users"
+  add_foreign_key "schedules", "friends"
   add_foreign_key "schedules", "users"
 end
